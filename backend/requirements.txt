@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+sqlalchemy[asyncio]
+asyncpg
+alembic
+pydantic[email]
+python-jose[cryptography]
+passlib[bcrypt]>=1.7.4
+bcrypt>=4.0.0,<5.0
+supabase
+python-multipart
+python-dotenv
+slowapi>=0.1.9
+bleach>=6.0.0
+
