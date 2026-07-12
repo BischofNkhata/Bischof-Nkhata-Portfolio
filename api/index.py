@@ -26,5 +26,7 @@ os.environ.setdefault("VERCEL", "1")
 from mangum import Mangum  # noqa: E402
 from app.main import app   # noqa: E402
 
-# Vercel invokes the module-level `handler` symbol
-handler = Mangum(app, lifespan="off")
+# Vercel invokes the module-level `handler` symbol.
+# api_gateway_base_path="" preserves the full path (including /api/...)
+# so FastAPI's routers — which are all mounted at /api/... — match correctly.
+handler = Mangum(app, lifespan="off", api_gateway_base_path="")
