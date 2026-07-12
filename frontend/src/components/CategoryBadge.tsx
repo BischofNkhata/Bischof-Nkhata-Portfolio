@@ -1,6 +1,6 @@
 import React from 'react';
 
-type Category = 'Development' | 'Cybersecurity' | 'Sys Admin' | 'Tips';
+type Category = 'Development' | 'Cybersecurity' | 'Tips';
 
 interface CategoryBadgeProps {
   category: Category;
@@ -10,7 +10,6 @@ interface CategoryBadgeProps {
 const categoryStyles: Record<Category, string> = {
   Development: 'bg-[#DBEAFE] text-[#1D4ED8]',
   Cybersecurity: 'bg-[#DCFCE7] text-[#15803D]',
-  'Sys Admin': 'bg-[#FEF3C7] text-[#B45309]',
   Tips: 'bg-[#F3E8FF] text-[#7C3AED]',
 };
 

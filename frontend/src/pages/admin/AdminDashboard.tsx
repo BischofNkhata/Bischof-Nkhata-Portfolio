@@ -5,7 +5,7 @@ import AdminStatCard from '../../components/AdminStatCard';
 import { fetchLabs, fetchProjects, fetchStats } from '../../utils/api';
 
 const AdminDashboard: React.FC = () => {
-  const [statsData, setStatsData] = useState({ projects: 0, labs: 0, unread_messages: 0 });
+  const [statsData, setStatsData] = useState({ projects: 0, labs: 0 });
   const [recent, setRecent] = useState({ project: 'No projects yet', lab: 'No labs yet' });
 
   useEffect(() => {
@@ -56,17 +56,6 @@ const AdminDashboard: React.FC = () => {
         </svg>
       ),
       badgeClass: 'bg-violet-500/15 text-violet-600 dark:text-violet-300',
-    },
-    {
-      label: 'Messages',
-      count: statsData.unread_messages,
-      to: '/admin/messages',
-      icon: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8m-18 8h18a2 2 0 002-2V8a2 2 0 00-2-2H3a2 2 0 00-2 2v6a2 2 0 002 2z" />
-        </svg>
-      ),
-      badgeClass: 'bg-rose-500/15 text-rose-600 dark:text-rose-300',
     },
   ];
 

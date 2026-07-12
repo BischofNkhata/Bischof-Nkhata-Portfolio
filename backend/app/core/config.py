@@ -32,8 +32,16 @@ class Settings:
     supabase_url: str = os.getenv("SUPABASE_URL", "")
     supabase_service_key: str = os.getenv("SUPABASE_SERVICE_KEY", "")
     supabase_storage_bucket: str = os.getenv("SUPABASE_STORAGE_BUCKET", "portfolio")
+    # Local filesystem storage — base URL the frontend uses to reach uploaded files
+    local_storage_base_url: str = os.getenv("LOCAL_STORAGE_BASE_URL", "http://localhost:8000")
     secret_key: str = os.getenv("SECRET_KEY", "replace-with-a-long-random-string-at-least-32-chars")
     access_token_expire_minutes: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "60"))
+    # SMTP / email
+    smtp_host: str = os.getenv("SMTP_HOST", "smtp.gmail.com")
+    smtp_port: int = int(os.getenv("SMTP_PORT", "587"))
+    smtp_user: str = os.getenv("SMTP_USER", "")
+    smtp_password: str = os.getenv("SMTP_PASSWORD", "")
+    contact_email_to: str = os.getenv("CONTACT_EMAIL_TO", "gandagilibati@gmail.com")
     allowed_origins: list[str] = None  # type: ignore[assignment]
 
     def __post_init__(self):

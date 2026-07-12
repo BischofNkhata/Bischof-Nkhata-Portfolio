@@ -14,6 +14,7 @@ class Lab(Base):
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     objective: Mapped[str] = mapped_column(Text, nullable=False)
     commands: Mapped[str | None] = mapped_column(Text, nullable=True)
+    pdf_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     outcome: Mapped[str] = mapped_column(Text, nullable=False)
     results: Mapped[str | None] = mapped_column(Text, nullable=True)
     discussion: Mapped[str | None] = mapped_column(Text, nullable=True)

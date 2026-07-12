@@ -41,7 +41,7 @@ export interface LabStep {
 export interface Project {
   id: string;
   title: string;
-  category: 'Development' | 'Cybersecurity' | 'Sys Admin';
+  category: 'Development' | 'Cybersecurity';
   problem: string;
   solution: string;
   lessons: string;
@@ -84,6 +84,7 @@ export interface Lab {
   media?: ContentImage[];
   stepMedia?: ContentImage[];
   commands?: string;
+  pdf_url?: string;
   outcome: string;
   results?: string;
   discussion?: string;

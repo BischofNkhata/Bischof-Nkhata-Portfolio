@@ -63,6 +63,7 @@ class LabBase(BaseModel):
     title: str
     objective: str
     commands: str | None = None
+    pdf_url: str | None = None
     outcome: str
     results: str | None = None
     discussion: str | None = None
@@ -101,6 +102,7 @@ class LabListOut(BaseModel):
     id: uuid.UUID
     title: str
     objective: str
+    pdf_url: str | None = None
     slug: str | None = None
     tools: list[LabToolOut]
     steps: list[LabStepOut]

@@ -24,9 +24,14 @@ class Admin(Base):
     email: Mapped[str | None] = mapped_column(String(255), unique=True, nullable=True)
     hashed_password: Mapped[str] = mapped_column(nullable=False)
     role: Mapped[str] = mapped_column(
-        SQLEnum(AdminRole, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            AdminRole,
+            values_callable=lambda x: [e.value for e in x],
+            native_enum=False,
+            create_constraint=False,
+        ),
         default=AdminRole.CONTENT_ADMIN,
-        nullable=False
+        nullable=False,
     )
     is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
     is_email_verified: Mapped[bool] = mapped_column(default=False, nullable=False)

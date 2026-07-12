@@ -50,7 +50,7 @@ async def ensure_lab_columns(conn) -> None:
 
     # Ensure Lab table columns
     if lab_columns:
-        for col in ["results", "discussion", "conclusion"]:
+        for col in ["results", "discussion", "conclusion", "pdf_url"]:
             if col not in lab_columns:
                 if dialect == "postgresql":
                     await conn.execute(text(f'ALTER TABLE labs ADD COLUMN IF NOT EXISTS {col} TEXT'))

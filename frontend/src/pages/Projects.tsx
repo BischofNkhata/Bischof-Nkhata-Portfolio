@@ -6,7 +6,7 @@ import InlineError from '../components/InlineError';
 import { Project } from '../types';
 import { fetchProjects } from '../utils/api';
 
-const TABS = ['All', 'Development', 'Cybersecurity', 'Sys Admin'];
+const TABS = ['All', 'Development', 'Cybersecurity'];
 
 const Projects: React.FC = () => {
   const [activeTab, setActiveTab] = useState('All');
@@ -65,7 +65,7 @@ const Projects: React.FC = () => {
             Projects
           </h1>
           <p className="text-[var(--color-text-muted)] text-sm md:text-base">
-            A showcase of systems I've built, secured, and managed.
+            A showcase of systems I've built and secured.
           </p>
         </div>
       </div>

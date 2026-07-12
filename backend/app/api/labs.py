@@ -95,6 +95,7 @@ async def create_lab(
         title=body.title,
         objective=body.objective,
         commands=body.commands,
+        pdf_url=body.pdf_url,
         outcome=body.outcome,
         results=body.results,
         discussion=body.discussion,
@@ -167,6 +168,7 @@ async def update_lab(
     lab.title = body.title
     lab.objective = body.objective
     lab.commands = body.commands
+    lab.pdf_url = body.pdf_url
     lab.outcome = body.outcome
     lab.results = body.results
     lab.discussion = body.discussion

@@ -2,6 +2,7 @@ fastapi
 uvicorn[standard]
 sqlalchemy[asyncio]
 asyncpg
+aiosqlite
 alembic
 pydantic[email]
 python-jose[cryptography]
@@ -12,4 +13,5 @@ python-multipart
 python-dotenv
 slowapi>=0.1.9
 bleach>=6.0.0
+mangum>=0.17.0
 

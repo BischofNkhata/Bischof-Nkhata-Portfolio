@@ -191,7 +191,17 @@ const Contact: React.FC = () => {
                   className={inputClass}
                   style={{ minHeight: '150px' }}
                 />
-                {error ? <p className="text-sm text-red-500">{error}</p> : null}
+                {error ? (
+                  <div className="rounded-xl border border-red-200 bg-red-50 p-4 flex gap-3">
+                    <svg className="w-5 h-5 text-red-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                    </svg>
+                    <div>
+                      <p className="text-sm font-semibold text-red-700">Message not delivered</p>
+                      <p className="text-sm text-red-600 mt-0.5">{error}</p>
+                    </div>
+                  </div>
+                ) : null}
                 <button
                   onClick={handleSubmit}
                   disabled={submitting}
@@ -199,9 +209,6 @@ const Contact: React.FC = () => {
                 >
                   {submitting ? 'Sending...' : 'Send Message'}
                 </button>
-                <p className="text-xs text-center text-[var(--color-text-muted)]">
-                  (Form submission will be connected to backend)
-                </p>
               </div>
             )}
           </div>

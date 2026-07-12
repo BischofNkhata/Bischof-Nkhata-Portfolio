@@ -1,0 +1,32 @@
+# Vercel — ignore files that should not be uploaded to the build environment
+
+# Python virtual environments
+.venv/
+myenv/
+backend/myenv/
+backend/.venv/
+
+# Local SQLite database
+backend/dev.db
+backend/*.db
+
+# Uploaded files (ephemeral on Vercel — use Supabase storage in production)
+backend/uploads/
+
+# Test / scratch files
+backend/test_*.py
+backend/verify_*.py
+backend/run_*.bat
+backend/run_migrations.py
+
+# Node modules (Vercel installs these fresh)
+frontend/node_modules/
+
+# IDE / OS artefacts
+.idea/
+.vscode/
+**/.DS_Store
+**/Thumbs.db
+
+# Git
+.git/

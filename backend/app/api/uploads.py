@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_admin, get_db
-from app.core.storage import delete_media_files, extract_storage_path_from_url, upload_media_file
+from app.core.storage import delete_media_files, extract_storage_path_from_url, upload_media_file, upload_pdf_file
 from app.models import LabMedia, LabStepMedia, Project, ProjectMedia
 
 router = APIRouter(prefix="/api/uploads", tags=["Uploads"])
@@ -12,6 +12,7 @@ router = APIRouter(prefix="/api/uploads", tags=["Uploads"])
 _ALLOWED_SCOPES = {"projects", "labs", "lab-steps", "general"}
 _ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
 _MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024
+_MAX_PDF_SIZE_BYTES = 20 * 1024 * 1024
 
 
 class UploadCleanupRequest(BaseModel):
@@ -60,16 +61,8 @@ async def upload_image(
 
     try:
         url = upload_media_file(normalized_scope, file_bytes, file.content_type, file.filename)
-    except RuntimeError as exc:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(exc)) from exc
     except Exception as exc:
-        message = str(exc)
-        if "Bucket not found" in message:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail="Supabase storage bucket was not found. Set SUPABASE_STORAGE_BUCKET to an existing bucket.",
-            ) from exc
-        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Storage upload failed") from exc
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Storage upload failed: {exc}") from exc
 
     return {"url": url}
 
@@ -105,5 +98,32 @@ async def cleanup_orphaned_uploads(
 
     delete_media_files(paths_to_delete)
     return UploadCleanupResponse(deleted=deleted, referenced=referenced, invalid=invalid)
+
+
+@router.post("/pdf")
+async def upload_pdf(
+    file: UploadFile = File(...),
+    _: str = Depends(get_current_admin),
+) -> dict[str, str]:
+    content_type = (file.content_type or "").lower()
+    if content_type != "application/pdf":
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Only PDF files are allowed")
+
+    file_bytes = await file.read()
+    if not file_bytes:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="File is empty")
+
+    if len(file_bytes) > _MAX_PDF_SIZE_BYTES:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="File exceeds 20MB size limit")
+
+    try:
+        url = upload_pdf_file("labs", file_bytes, file.filename)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Storage upload failed") from exc
+
+    return {"url": url}
+
 
 

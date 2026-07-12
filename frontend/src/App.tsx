@@ -18,7 +18,6 @@ import AdminLogin from './pages/admin/AdminLogin';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminProjects from './pages/admin/AdminProjects';
 import AdminLabs from './pages/admin/AdminLabs';
-import AdminMessages from './pages/admin/AdminMessages';
 
 import { initTheme, toggleTheme, Theme } from './utils/theme';
 
@@ -76,8 +75,6 @@ function App() {
           <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
           <Route path="/admin/projects" element={<ProtectedRoute><AdminProjects /></ProtectedRoute>} />
           <Route path="/admin/labs" element={<ProtectedRoute><AdminLabs /></ProtectedRoute>} />
-          <Route path="/admin/messages" element={<ProtectedRoute><AdminMessages /></ProtectedRoute>} />
-
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Layout>

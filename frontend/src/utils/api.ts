@@ -326,6 +326,59 @@ export function uploadAdminImage(
   });
 }
 
+export function uploadAdminPdf(
+  file: File,
+  onProgress?: (progress: UploadProgress) => void
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const token = getToken();
+    if (!token) {
+      reject(new Error('Session expired. Please sign in again.'));
+      return;
+    }
+    const form = new FormData();
+    form.append('file', file);
+
+    const request = new XMLHttpRequest();
+    request.open('POST', `${API_BASE}/api/uploads/pdf`);
+    request.setRequestHeader('Authorization', `Bearer ${token}`);
+
+    request.upload.onprogress = (event) => {
+      if (!onProgress || !event.lengthComputable) return;
+      const percent = Math.min(100, Math.round((event.loaded / event.total) * 100));
+      onProgress({ loaded: event.loaded, total: event.total, percent });
+    };
+
+    request.onerror = () => reject(new Error(getNetworkErrorMessage()));
+    request.onabort = () => reject(new Error('Upload was cancelled.'));
+    request.onload = () => {
+      const responseText = request.responseText || '';
+      if (request.status === 401) {
+        handleUnauthorized();
+        reject(new Error('Session expired. Please sign in again.'));
+        return;
+      }
+      if (request.status < 200 || request.status >= 300) {
+        try {
+          const parsed = JSON.parse(responseText) as { detail?: string };
+          reject(new Error(parsed.detail || `Request failed with status ${request.status}`));
+        } catch {
+          reject(new Error(responseText || `Request failed with status ${request.status}`));
+        }
+        return;
+      }
+      try {
+        const parsed = JSON.parse(responseText) as { url: string };
+        resolve(parsed.url);
+      } catch {
+        reject(new Error('Upload response was not valid JSON.'));
+      }
+    };
+
+    request.send(form);
+  });
+}
+
 export async function cleanupUploadedImages(urls: string[]): Promise<UploadCleanupResult> {
   if (urls.length === 0) {
     return { deleted: [], referenced: [], invalid: [] };
@@ -403,6 +456,7 @@ interface BackendLab {
   media?: BackendMedia[];
   step_media?: BackendLabStepMedia[];
   commands?: string | null;
+  pdf_url?: string | null;
   outcome: string;
   sort_order?: number;
   created_at?: string;
@@ -465,6 +519,7 @@ export interface LabUpsertInput {
   tools: string[];
   steps: Array<{ description: string; command_used?: string; explanation?: string }>;
   commands?: string;
+  pdf_url?: string;
   outcome: string;
   results?: string;
   discussion?: string;
@@ -495,6 +550,20 @@ function toProjectMediaItem(item: BackendMedia): ProjectMediaItem {
     caption: item.caption ?? undefined,
     section,
   };
+}
+
+/**
+ * Convert an absolute backend URL (e.g. http://localhost:8000/uploads/...)
+ * to a root-relative path (/uploads/...) so the browser requests it
+ * same-origin via the Vite dev proxy, bypassing X-Frame-Options restrictions.
+ */
+function toRelativeUrl(url: string): string {
+  try {
+    const { pathname } = new URL(url);
+    return pathname;
+  } catch {
+    return url; // already relative or malformed — return as-is
+  }
 }
 
 function toContentImage(item: BackendMedia): ContentImage {
@@ -566,6 +635,7 @@ function toLabPayload(input: LabUpsertInput): Record<string, unknown> {
     title: input.title,
     objective: input.objective,
     commands: input.commands || null,
+    pdf_url: input.pdf_url || null,
     outcome: input.outcome,
     results: input.results || null,
     discussion: input.discussion || null,
@@ -655,6 +725,7 @@ export function mapLab(lab: BackendLab): Lab {
     media: (lab.media ?? []).map(toContentImage),
     stepMedia: sortedStepMedia.map(toContentImage),
     commands: lab.commands ?? undefined,
+    pdf_url: lab.pdf_url ? toRelativeUrl(lab.pdf_url) : undefined,
     outcome: lab.outcome,
     sort_order: lab.sort_order,
     created_at: lab.created_at,

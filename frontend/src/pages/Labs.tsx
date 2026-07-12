@@ -6,16 +6,13 @@ import InlineError from '../components/InlineError';
 import { Lab } from '../types';
 import { fetchLabs } from '../utils/api';
 
-const TABS = ['All', 'Cybersecurity', 'Sys Admin', 'Networking'];
+const TABS = ['All', 'Cybersecurity', 'Networking'];
 
 const getLabCategory = (title: string, objective: string, tools: { name: string }[]): string => {
   const haystack = `${title} ${objective} ${tools.map((tool) => tool.name).join(' ')}`.toLowerCase();
 
   if (/(nmap|spiderfoot|owasp|zap|vulnerability|xss|sql injection|security|attack surface)/.test(haystack)) {
     return 'Cybersecurity';
-  }
-  if (/(windows server|active directory|group policy|ubuntu|linux|hardening|ssh|ufw|fail2ban|auditd|lynis)/.test(haystack)) {
-    return 'Sys Admin';
   }
   if (/(network|dns|dhcp|wireshark|tcpdump|reconnaissance)/.test(haystack)) {
     return 'Networking';
