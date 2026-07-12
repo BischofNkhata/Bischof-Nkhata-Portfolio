@@ -85,6 +85,6 @@ app.include_router(uploads_router)
 if not _IS_VERCEL and UPLOAD_ROOT.exists():
     app.mount("/uploads", StaticFiles(directory=str(UPLOAD_ROOT)), name="uploads")
 
-@app.get("/")
-async def root() -> dict[str, str]:
-    return {"status": "ok", "message": "Backend is ready for route wiring."}
+@app.get("/api/health")
+async def health() -> dict[str, str]:
+    return {"status": "ok"}

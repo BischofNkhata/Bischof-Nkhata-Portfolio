@@ -203,24 +203,5 @@ async def reset_password(
 
 
 @router.get("/me")
-async def get_me(current_admin: str = Depends(get_current_admin), db: AsyncSession = Depends(get_db)) -> dict:
-    """Get current admin info"""
-    result = await db.execute(
-        select(Admin).where(Admin.username == current_admin)
-    )
-    admin = result.scalar_one_or_none()
-    
-    if not admin:
-        raise HTTPException(status_code=401, detail="Admin not found")
-    
-    return {
-        "username": admin.username,
-        "email": admin.email,
-        "role": admin.role,
-        "is_active": admin.is_active,
-    }
-
-
-@router.get("/me")
 async def get_me(current_admin: str = Depends(get_current_admin)) -> dict[str, str]:
     return {"username": current_admin}

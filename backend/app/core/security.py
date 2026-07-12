@@ -99,33 +99,3 @@ async def get_current_admin_optional(token: str | None = Depends(optional_oauth2
     return _decode_token(token)
 
 
-def require_role(*roles):
-    """Dependency for role-based access control"""
-    async def check_role(current_admin: str = Depends(get_current_admin)) -> str:
-        from app.db.session import AsyncSessionLocal
-        from app.models import Admin, AdminRole
-        from sqlalchemy import select
-
-        if not AsyncSessionLocal:
-            raise HTTPException(status_code=500, detail="Database not configured")
-
-        async with AsyncSessionLocal() as session:
-            result = await session.execute(
-                select(Admin).where(Admin.username == current_admin)
-            )
-            admin = result.scalar_one_or_none()
-
-            if not admin:
-                raise HTTPException(status_code=401, detail="Admin not found")
-
-            # Check if admin's role is in allowed roles
-            allowed_roles = [AdminRole[role.upper()] if isinstance(role, str) else role for role in roles]
-            if AdminRole[admin.role.upper()] not in allowed_roles:
-                raise HTTPException(
-                    status_code=403,
-                    detail=f"This action requires one of these roles: {', '.join(r.value for r in allowed_roles)}"
-                )
-
-            return current_admin
-
-    return check_role
